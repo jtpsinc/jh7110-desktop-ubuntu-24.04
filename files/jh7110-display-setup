@@ -1,0 +1,13 @@
+#!/bin/sh
+# Run by LightDM before the login screen starts (installed by jh7110-desktop-ubuntu).
+# If the kernel command line has video=HDMI-A-1:<width>x<height>[@<refresh>] (for the HDMI
+# kernel that is /boot/hdmi/cmdline), use the same mode for the desktop as for the console.
+spec=$(tr ' ' '\n' < /proc/cmdline | sed -n 's/^video=HDMI-A-1:\([0-9]*x[0-9]*\)\(@\([0-9]*\)\)\{0,1\}.*/\1 \3/p' | head -n 1)
+[ -n "$spec" ] || exit 0
+set -- $spec
+if [ -n "${2:-}" ]; then
+  xrandr --output HDMI-1 --mode "$1" --rate "$2" 2>/dev/null || xrandr --output HDMI-1 --mode "$1" || true
+else
+  xrandr --output HDMI-1 --mode "$1" || true
+fi
+exit 0

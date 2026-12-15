@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- System-wide XFCE window manager default, installed by jh7110-desktop-ubuntu:
+     no window compositing (shadows, transparency), which costs a lot of CPU without a GPU.
+     Each user can turn it back on in Settings > Window Manager Tweaks > Compositor. -->
+<channel name="xfwm4" version="1.0">
+  <property name="general" type="empty">
+    <property name="use_compositing" type="bool" value="false"/>
+  </property>
+</channel>
