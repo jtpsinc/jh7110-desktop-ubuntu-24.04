@@ -21,7 +21,7 @@ Tested on a VisionFive 2 **v1.3B** (8 GB), Ubuntu 24.04.5, HDMI kernel 7.4.0-rc7
 | XFCE desktop, USB keyboard and mouse | ✅ responsive with the settings below |
 | Memory | ✅ about 600 MB in use with the desktop idle; CPU under 1% |
 | GNOME Web | ✅ loads pages with the settings below (first start 30–45 s) |
-| GPU acceleration | ❌ not available yet (see the HDMI kernel project) |
+| GPU acceleration | ⚠️ experimental: see [jh7110-gpu-ubuntu-24.04](https://github.com/jtpsinc/jh7110-gpu-ubuntu-24.04), which also makes this desktop's X server draw with the GPU when its GPU kernel is running |
 | Sound | ❌ not set up (no HDMI audio in the kernel) |
 | Uninstall | ✅ checked with a dry run: removes exactly the packages the installer added |
 
