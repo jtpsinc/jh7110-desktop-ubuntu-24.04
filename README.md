@@ -3,7 +3,7 @@
 One script that turns a StarFive VisionFive 2 (JH7110) running Ubuntu 24.04 Server into a small
 desktop on its HDMI port: **XFCE** on X11 with a **LightDM** login screen, a terminal, file manager,
 text editor, image viewer, screenshots and the **GNOME Web** browser, set up to run well without a
-GPU.
+GPU, plus the **PipeWire** sound server.
 
 It needs the HDMI kernel from
 **[jh7110-hdmi-ubuntu-24.04](https://github.com/jtpsinc/jh7110-hdmi-ubuntu-24.04)**: Ubuntu's own
@@ -22,7 +22,7 @@ Tested on a VisionFive 2 **v1.3B** (8 GB), Ubuntu 24.04.5, HDMI kernel 7.4.0-rc7
 | Memory | ✅ about 600 MB in use with the desktop idle; CPU under 1% |
 | GNOME Web | ✅ loads pages with the settings below (first start 30–45 s) |
 | GPU acceleration | ⚠️ experimental: see [jh7110-gpu-ubuntu-24.04](https://github.com/jtpsinc/jh7110-gpu-ubuntu-24.04), which also makes this desktop's X server draw with the GPU when its GPU kernel is running |
-| Sound | ❌ not set up (no HDMI audio in the kernel) |
+| Sound | ✅ with the GPU kernel from [jh7110-gpu-ubuntu-24.04](https://github.com/jtpsinc/jh7110-gpu-ubuntu-24.04#hdmi-audio): sound through HDMI (the default output) and the board's headphone jack, the panel's volume control and the *Audio mixer* window. The HDMI kernel has no HDMI audio; sound on it is untested |
 | Uninstall | ✅ checked with a dry run: removes exactly the packages the installer added |
 
 ## Install
@@ -36,10 +36,13 @@ cd jh7110-desktop-ubuntu-24.04
 sudo ./install-desktop.sh
 ```
 
-It downloads about 120 MB of Ubuntu packages (221 packages, about 460 MB installed, no
+It downloads about 125 MB of Ubuntu packages (about 250 packages, about 480 MB installed, no
 "recommends"), takes 10–20 minutes, and then shows the login screen on the monitor. Log in with
 your normal Ubuntu user. Running the script again is safe; if someone is logged in to the desktop
 it doesn't restart the login screen unless you add `--restart`.
+
+**Installed an earlier version** (without sound)? `git pull`, run `sudo ./install-desktop.sh`
+again (it adds the 27 sound packages, about 6 MB), then log out and back in.
 
 ## What it changes, and why
 
@@ -52,6 +55,7 @@ adjusts a few things:
 | `/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml` | XFCE window compositing (shadows, transparency) off by default | each user can turn it back on in *Window Manager Tweaks → Compositor* |
 | `/etc/profile.d/jh7110-desktop.sh` | `GSK_RENDERER=cairo`, `WEBKIT_DISABLE_DMABUF_RENDERER=1`, `WEBKIT_DISABLE_COMPOSITING_MODE=1` | without them GNOME Web shows "Problem Displaying Page": its web process crashes in the CPU OpenGL fallback |
 | `/etc/lightdm/lightdm.conf.d/50-jh7110.conf` and `/usr/local/bin/jh7110-display-setup` | LightDM with the GTK greeter and the XFCE session; sets the screen resolution before the login screen starts | see *Resolution* below |
+| `/etc/wireplumber/main.lua.d/51-jh7110-outputs.lua` | names the two sound outputs *HDMI* and *Headphone jack*, and prefers HDMI as the default | both of the board's sound cards call themselves "Built-in Audio". A default picked in the volume control still wins |
 
 With XFCE's defaults (compositing on, no shadow buffer) the desktop felt sluggish on the test
 board; with the first two changes together it felt responsive.

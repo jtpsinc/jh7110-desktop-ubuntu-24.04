@@ -12,6 +12,7 @@ rm -f /etc/X11/xorg.conf.d/20-jh7110-display.conf \
       /etc/lightdm/lightdm.conf.d/50-jh7110.conf \
       /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml \
       /etc/profile.d/jh7110-desktop.sh \
+      /etc/wireplumber/main.lua.d/51-jh7110-outputs.lua \
       /usr/local/bin/jh7110-display-setup
 
 if [ -s "$STATE/installed-packages" ]; then

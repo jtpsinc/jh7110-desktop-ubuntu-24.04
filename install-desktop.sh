@@ -30,20 +30,27 @@ PACKAGES=(
   dbus-x11 at-spi2-core fonts-dejavu-core elementary-xfce-icon-theme adwaita-icon-theme
   # web browser (Firefox and Chromium are not packaged for riscv64 in Ubuntu 24.04)
   epiphany-browser
+  # sound: the PipeWire sound server (with its PulseAudio and ALSA interfaces, which the panel's
+  # volume control and most programs use) and a volume-control window
+  pipewire pipewire-pulse pipewire-alsa wireplumber pavucontrol
 )
 
 mkdir -p "$STATE"
-# The package list from before the first run, so reruns still know what was added in total
-[ -f "$STATE/packages-before" ] || dpkg-query -W -f '${Package}\n' | sort > "$STATE/packages-before"
+dpkg-query -W -f '${Package}\n' | sort > "$STATE/packages-before"
 
 echo "== installing ${#PACKAGES[@]} packages and their dependencies (no recommends)"
 apt-get update
 DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${PACKAGES[@]}"
 
-# Remember exactly which packages this script added, so uninstall-desktop.sh removes only those
+# Remember exactly which packages this script added (this run and earlier ones, but not packages
+# installed by other means in between), so uninstall-desktop.sh removes only those
 dpkg-query -W -f '${Package}\n' | sort > "$STATE/packages-after"
-comm -13 "$STATE/packages-before" "$STATE/packages-after" > "$STATE/installed-packages"
-echo "== $(wc -l < "$STATE/installed-packages") packages added (list: $STATE/installed-packages)"
+touch "$STATE/installed-packages"
+comm -13 "$STATE/packages-before" "$STATE/packages-after" | sort -u - "$STATE/installed-packages" \
+  > "$STATE/installed-packages.new"
+mv "$STATE/installed-packages.new" "$STATE/installed-packages"
+echo "== $(comm -13 "$STATE/packages-before" "$STATE/packages-after" | wc -l) packages added this time," \
+     "$(wc -l < "$STATE/installed-packages") in total (list: $STATE/installed-packages)"
 
 echo "== display settings for the JH7110"
 install -D -m 644 "$HERE/files/20-jh7110-display.conf" /etc/X11/xorg.conf.d/20-jh7110-display.conf
@@ -51,6 +58,9 @@ install -D -m 755 "$HERE/files/jh7110-display-setup" /usr/local/bin/jh7110-displ
 install -D -m 644 "$HERE/files/50-jh7110.conf" /etc/lightdm/lightdm.conf.d/50-jh7110.conf
 install -D -m 644 "$HERE/files/xfwm4.xml" /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml
 install -D -m 644 "$HERE/files/jh7110-desktop.sh" /etc/profile.d/jh7110-desktop.sh
+
+echo "== sound output names"
+install -D -m 644 "$HERE/files/51-jh7110-outputs.lua" /etc/wireplumber/main.lua.d/51-jh7110-outputs.lua
 
 echo "== starting the login screen"
 systemctl set-default graphical.target
