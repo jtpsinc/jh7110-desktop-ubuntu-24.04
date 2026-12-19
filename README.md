@@ -9,6 +9,12 @@ It needs the HDMI kernel from
 **[jh7110-hdmi-ubuntu-24.04](https://github.com/jtpsinc/jh7110-hdmi-ubuntu-24.04)**: Ubuntu's own
 kernel has no display driver for the JH7110.
 
+**Why not Ubuntu 26.04?** It only runs on newer RISC-V processors (the RVA23 profile), which the
+JH7110 is not, so 24.04 is the newest Ubuntu LTS for this board. Ubuntu supports it with security
+updates until May 2029, and the HDMI kernel (7.4-rc7) is newer than the 7.0 that 26.04 was
+released with. Don't run `do-release-upgrade`; see
+[the details](https://github.com/jtpsinc/jh7110-hdmi-ubuntu-24.04#why-ubuntu-2404-and-not-2604).
+
 ![XFCE on a VisionFive 2 at 2560×1440](docs/screenshot.png)
 
 ## Status
