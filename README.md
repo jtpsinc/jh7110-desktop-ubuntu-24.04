@@ -22,7 +22,7 @@ Tested on a VisionFive 2 **v1.3B** (8 GB), Ubuntu 24.04.5, HDMI kernel 7.4.0-rc7
 | Memory | ✅ about 600 MB in use with the desktop idle; CPU under 1% |
 | GNOME Web | ✅ loads pages with the settings below (first start 30–45 s) |
 | GPU acceleration | ⚠️ experimental: see [jh7110-gpu-ubuntu-24.04](https://github.com/jtpsinc/jh7110-gpu-ubuntu-24.04), which also makes this desktop's X server draw with the GPU when its GPU kernel is running |
-| Sound | ✅ with the GPU kernel from [jh7110-gpu-ubuntu-24.04](https://github.com/jtpsinc/jh7110-gpu-ubuntu-24.04#hdmi-audio): sound through HDMI (the default output) and the board's headphone jack, the panel's volume control and the *Audio mixer* window. The HDMI kernel has no HDMI audio; sound on it is untested |
+| Sound | ✅ through HDMI (the default output), with the panel's volume control. Needs the HDMI kernel package `-2jh7110hdmi` or later, or the GPU kernel package `-2jh7110gpu` or later: see [HDMI audio](https://github.com/jtpsinc/jh7110-hdmi-ubuntu-24.04#hdmi-audio). The board's headphone jack is offered as a second output, but wasn't listened to |
 | Uninstall | ✅ checked with a dry run: removes exactly the packages the installer added |
 
 ## Install

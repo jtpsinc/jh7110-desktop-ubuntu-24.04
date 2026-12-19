@@ -1,7 +1,7 @@
 -- Installed by jh7110-desktop-ubuntu install-desktop.sh
 -- Both sound cards of the VisionFive 2 report themselves as "Built-in Audio". Name them after
--- their connectors, and prefer HDMI as the default output when it is there (it needs the GPU
--- kernel from jh7110-gpu-ubuntu-24.04). A choice made in the volume control still wins.
+-- their connectors, and prefer HDMI as the default output when it is there (it needs a kernel
+-- with HDMI audio, see jh7110-hdmi-ubuntu-24.04). A choice made in the volume control still wins.
 local function set_props(match_key, match_value, props)
   table.insert(alsa_monitor.rules, {
     matches = { { { match_key, "equals", match_value } } },
