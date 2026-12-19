@@ -23,7 +23,7 @@ Tested on a VisionFive 2 **v1.3B** (8 GB), Ubuntu 24.04.5, HDMI kernel 7.4.0-rc7
 | GNOME Web | ✅ loads pages with the settings below (first start 30–45 s) |
 | GPU acceleration | ⚠️ experimental: see [jh7110-gpu-ubuntu-24.04](https://github.com/jtpsinc/jh7110-gpu-ubuntu-24.04), which also makes this desktop's X server draw with the GPU when its GPU kernel is running |
 | Sound | ✅ through HDMI (the default output), with the panel's volume control. Needs the HDMI kernel package `-2jh7110hdmi` or later, or the GPU kernel package `-2jh7110gpu` or later: see [HDMI audio](https://github.com/jtpsinc/jh7110-hdmi-ubuntu-24.04#hdmi-audio). The board's headphone jack is offered as a second output, but wasn't listened to |
-| Uninstall | ✅ checked with a dry run: removes exactly the packages the installer added |
+| Uninstall | The rollback test uses temporary files and simulated package removal. Review apt’s proposed changes on the board. |
 
 ## Install
 
@@ -81,9 +81,15 @@ Then power-cycle. You can also change it per user in XFCE's *Settings → Displa
 
 - Text console only, desktop kept installed: `sudo systemctl set-default multi-user.target`, then power-cycle
   (undo with `sudo systemctl set-default graphical.target`).
-- Remove everything: `sudo ./uninstall-desktop.sh`. It removes the settings files and exactly the
-  packages the installer added (apt lists them and asks first). Home folders and personal XFCE
-  settings are left alone.
+- To uninstall, log out of XFCE and run `sudo ./uninstall-desktop.sh` over SSH or from a text console.
+  Review apt’s removal list before accepting. An empty, missing or invalid package record stops
+  the script before it changes anything. This can happen if all the packages were already installed.
+
+The installer saves the six system files it manages under `/var/lib/jh7110-desktop/original`
+before installing packages. Repeat installs keep the first snapshot. After apt succeeds, uninstall
+restores those originals and removes files that were absent. Save any later edits you want to keep.
+Older installs have no snapshot, so unrecorded settings stay in place. Upgrading can only back up
+what exists at upgrade time. Your home folder is left alone.
 
 ## Notes
 

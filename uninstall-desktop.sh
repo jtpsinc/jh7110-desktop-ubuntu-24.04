@@ -1,27 +1,26 @@
 #!/bin/bash
-# Remove the desktop installed by install-desktop.sh and go back to a text console.
-#   sudo ./uninstall-desktop.sh
-# Removes exactly the packages install-desktop.sh added (apt shows the list and asks first),
-# plus the settings files it installed. Your home folder and its XFCE settings are left alone.
+# Run with sudo from a text console or SSH after logging out of XFCE.
 set -euo pipefail
 STATE=/var/lib/jh7110-desktop
 [ "$(id -u)" = 0 ] || { echo "Run this with sudo."; exit 1; }
+HERE=$(cd "$(dirname "$0")" && pwd)
+. "$HERE/desktop-files.sh"
 
-systemctl stop display-manager 2>/dev/null || true
-rm -f /etc/X11/xorg.conf.d/20-jh7110-display.conf \
-      /etc/lightdm/lightdm.conf.d/50-jh7110.conf \
-      /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml \
-      /etc/profile.d/jh7110-desktop.sh \
-      /etc/wireplumber/main.lua.d/51-jh7110-outputs.lua \
-      /usr/local/bin/jh7110-display-setup
-
-if [ -s "$STATE/installed-packages" ]; then
-  # shellcheck disable=SC2046
-  apt-get purge $(cat "$STATE/installed-packages")
-else
-  echo "No package list in $STATE; removing only the login screen and XFCE itself."
-  apt-get purge lightdm lightdm-gtk-greeter xfce4 xfce4-session
-  apt-get autoremove --purge
+list="$STATE/installed-packages"
+if [[ ! -f $list || ! -s $list ]]; then
+  echo "Missing or empty $list. No changes made. Review installed packages manually." >&2
+  exit 1
 fi
+mapfile -t packages < "$list"
+for pkg in "${packages[@]}"; do
+  if [[ ! $pkg =~ ^[a-z0-9][a-z0-9.+-]+$ ]]; then
+    echo "Invalid package record in $list. No changes made." >&2
+    exit 1
+  fi
+done
+
+# Let apt ask first. Keep the backups if the purge or a restore fails.
+apt-get purge -- "${packages[@]}"
+desktop_files restore_setting
 rm -rf "$STATE"
 echo "UNINSTALL DONE"

@@ -36,6 +36,9 @@ PACKAGES=(
 )
 
 mkdir -p "$STATE"
+. "$HERE/desktop-files.sh"
+# Save before apt can add package defaults.
+desktop_files save_original
 dpkg-query -W -f '${Package}\n' | sort > "$STATE/packages-before"
 
 echo "== installing ${#PACKAGES[@]} packages and their dependencies (no recommends)"
@@ -52,15 +55,8 @@ mv "$STATE/installed-packages.new" "$STATE/installed-packages"
 echo "== $(comm -13 "$STATE/packages-before" "$STATE/packages-after" | wc -l) packages added this time," \
      "$(wc -l < "$STATE/installed-packages") in total (list: $STATE/installed-packages)"
 
-echo "== display settings for the JH7110"
-install -D -m 644 "$HERE/files/20-jh7110-display.conf" /etc/X11/xorg.conf.d/20-jh7110-display.conf
-install -D -m 755 "$HERE/files/jh7110-display-setup" /usr/local/bin/jh7110-display-setup
-install -D -m 644 "$HERE/files/50-jh7110.conf" /etc/lightdm/lightdm.conf.d/50-jh7110.conf
-install -D -m 644 "$HERE/files/xfwm4.xml" /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml
-install -D -m 644 "$HERE/files/jh7110-desktop.sh" /etc/profile.d/jh7110-desktop.sh
-
-echo "== sound output names"
-install -D -m 644 "$HERE/files/51-jh7110-outputs.lua" /etc/wireplumber/main.lua.d/51-jh7110-outputs.lua
+echo "== desktop and sound settings"
+desktop_files install_setting
 
 echo "== starting the login screen"
 systemctl set-default graphical.target
