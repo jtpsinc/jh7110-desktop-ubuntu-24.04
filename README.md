@@ -29,6 +29,7 @@ Tested on a VisionFive 2 **v1.3B** (8 GB), Ubuntu 24.04.5, HDMI kernel 7.4.0-rc7
 | GNOME Web | ✅ loads pages with the settings below (first start 30–45 s) |
 | GPU acceleration | ⚠️ experimental: see [jh7110-gpu-ubuntu-24.04](https://github.com/jtpsinc/jh7110-gpu-ubuntu-24.04), which also makes this desktop's X server draw with the GPU when its GPU kernel is running |
 | Hardware video decoding | ⚠️ experimental, needs the GPU kernel: see [jh7110-video-ubuntu-24.04](https://github.com/jtpsinc/jh7110-video-ubuntu-24.04). Decoding is fast, but showing the pictures isn't: a video in a window gets about 18 pictures per second at 720p and 9 at 1080p |
+| Fifth core (SiFive S7) | ⚠️ experimental, for your own bare-metal program next to Linux; it doesn't make Ubuntu faster. Replaces the boot firmware, tested with the GPU kernel: see [jh7110-fifth-core-ubuntu-24.04](https://github.com/jtpsinc/jh7110-fifth-core-ubuntu-24.04) |
 | Sound | ✅ through HDMI (the default output), with the panel's volume control. Needs the HDMI kernel package `-2jh7110hdmi` or later, or the GPU kernel package `-2jh7110gpu` or later: see [HDMI audio](https://github.com/jtpsinc/jh7110-hdmi-ubuntu-24.04#hdmi-audio). The board's headphone jack is offered as a second output, but wasn't listened to |
 | Uninstall | The rollback test uses temporary files and simulated package removal. Review apt’s proposed changes on the board. |
 
